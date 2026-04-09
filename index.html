@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photosynthesis - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4;
+            color: #064e3b;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-action {
+            background-color: #059669;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-action:hover {
+            background-color: #047857;
+            transform: translateY(-2px);
+        }
+
+        /* Leaf structure hover effect */
+        .leaf-part:hover {
+            fill: #6ee7b7;
+            cursor: help;
+        }
+
+        /* Wheel of Fortune */
+        #wheel {
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .data-table input {
+            width: 60px;
+            text-align: center;
+            border: 1px solid #d1fae5;
+            border-radius: 0.5rem;
+            background: #f0fdf4;
+        }
+
+        .analysis-input {
+            border-bottom: 2px solid #d1fae5;
+            background: transparent;
+            outline: none;
+            padding: 2px 5px;
+            font-weight: 600;
+            color: #ffffff; /* Changed to white */
+        }
+        
+        .analysis-input::placeholder {
+            color: #a7f3d0;
+        }
+
+        /* Gas Exchange Simulation */
+        @keyframes diffuse-in {
+            0% { transform: translateY(-50px); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(120px); opacity: 0; }
+        }
+        @keyframes diffuse-out {
+            0% { transform: translateY(120px); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+        .molecule-co2 { animation: diffuse-in 3s infinite linear; }
+        .molecule-o2 { animation: diffuse-out 3s infinite linear; }
+
+        /* Osmosis Simulation */
+        @keyframes osmosis-move {
+            0% { transform: translate(0, 0); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translate(60px, 0); opacity: 0; }
+        }
+        .water-particle { animation: osmosis-move 2.5s infinite ease-in; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-5xl md:text-6xl font-bold text-emerald-900 mb-4 tracking-tight uppercase">Photosynthesis</h1>
+            <div class="flex flex-wrap justify-center gap-3 text-sm font-bold uppercase tracking-widest text-emerald-700">
+                <span>Chloroplast</span> • <span>Stomata</span> • <span>Glucose</span> • <span>Osmosis</span>
+            </div>
+        </header>
+
+        <!-- Learning Objectives -->
+        <div class="card bg-emerald-900 text-white border-b-8 border-emerald-700">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">🎯 Learning Objectives</h2>
+            <ul class="list-disc list-inside space-y-2 text-emerald-100">
+                <li>Describe the process of photosynthesis and its chemical equation.</li>
+                <li>Explain the exchange of gases in plants through the stomata.</li>
+                <li>Analyze factors affecting plant processes like germination.</li>
+            </ul>
+        </div>
+
+        <!-- Section 1: Producers & Consumers -->
+        <section class="card">
+            <h2 class="text-3xl font-bold text-emerald-900 mb-6">1. Autotrophs vs Heterotrophs</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <p><strong>Producers (Autotrophs):</strong> Plants and blue-green algae make their own food. They convert materials from the environment into glucose using sunlight.</p>
+                    
+                    <div class="p-4 bg-orange-50 rounded-xl border border-orange-100">
+                        <p><strong>Consumers (Heterotrophs):</strong> Animals that feed on other organisms. They do not make their own food. They break down organisms during digestion to release nutrients used in the body.</p>
+                    </div>
+
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-sm">
+                        <h4 class="font-bold mb-2">Algae vs Plants:</h4>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Algae can be unicellular; plants are multicellular.</li>
+                            <li>Algae lack leaves, stems, or roots.</li>
+                            <li>Algae mostly live in water.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-stone-50 p-6 rounded-2xl flex flex-col items-center justify-center">
+                    <p class="text-sm font-bold mb-4 text-stone-500 uppercase italic">Interactive Challenge</p>
+                    <div class="p-6 bg-white rounded-xl shadow-sm border border-emerald-100 text-center">
+                        <p class="mb-4 text-emerald-800">Is the <strong>Venus Flytrap</strong> a producer or consumer?</p>
+                        <button onclick="showAnswer('flytrap')" class="btn-action text-xs">Reveal Answer</button>
+                        <p id="flytrap-ans" class="mt-4 text-sm hidden font-bold text-emerald-600 italic">Answer: It is both! It performs photosynthesis (producer) but also eats insects to gain extra nitrogen (consumer).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The Equation of Life -->
+        <section class="card bg-emerald-50 border-2 border-emerald-100">
+            <h2 class="text-3xl font-bold text-emerald-900 mb-2 text-center">2. The Photosynthesis Equation</h2>
+            <p class="text-center text-sm text-emerald-800 mb-6 max-w-2xl mx-auto italic">
+                <strong>Definition:</strong> Photosynthesis is the process by which plants produce their own food using carbon dioxide and water to produce glucose and oxygen in the presence of sunlight.
+            </p>
+            <div class="flex flex-col items-center justify-center space-y-6">
+                <div class="bg-white p-8 rounded-3xl shadow-lg border border-emerald-200 w-full">
+                    <div class="flex flex-col lg:flex-row items-center justify-center gap-6 text-xl md:text-2xl font-bold tracking-tight">
+                        <!-- Reactants -->
+                        <div class="flex flex-wrap items-center justify-center gap-4">
+                            <div class="flex flex-col items-center">
+                                <span class="text-blue-600">Carbon Dioxide</span>
+                                <span class="text-sm font-mono text-blue-400">6CO<sub>2</sub></span>
+                            </div>
+                            <span class="text-emerald-300 text-3xl">+</span>
+                            <div class="flex flex-col items-center">
+                                <span class="text-cyan-500">Water</span>
+                                <span class="text-sm font-mono text-cyan-400">6H<sub>2</sub>O</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Reaction Arrow -->
+                        <div class="flex flex-col items-center min-w-[140px]">
+                            <span class="text-xs md:text-sm text-amber-500 uppercase font-bold tracking-widest mb-1">Sunlight</span>
+                            <svg width="100" height="20" viewBox="0 0 100 20" class="overflow-visible">
+                                <defs>
+                                    <marker id="arrowhead-p" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                                        <polygon points="0 0, 10 3.5, 0 7" fill="#10b981" />
+                                    </marker>
+                                </defs>
+                                <line x1="0" y1="10" x2="90" y2="10" stroke="#10b981" stroke-width="4" marker-end="url(#arrowhead-p)" />
+                            </svg>
+                            <span class="text-xs md:text-sm text-emerald-700 uppercase font-bold tracking-widest mt-1">Chlorophyll</span>
+                        </div>
+                        
+                        <!-- Products -->
+                        <div class="flex flex-wrap items-center justify-center gap-4">
+                            <div class="flex flex-col items-center">
+                                <span class="text-orange-600">Glucose</span>
+                                <span class="text-sm font-mono text-orange-400">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></span>
+                            </div>
+                            <span class="text-emerald-300 text-3xl">+</span>
+                            <div class="flex flex-col items-center">
+                                <span class="text-emerald-400">Oxygen</span>
+                                <span class="text-sm font-mono text-emerald-300">6O<sub>2</sub></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                    <div class="bg-white p-4 rounded-xl border">
+                        <p class="text-xs uppercase font-bold text-emerald-600 mb-2">Did you know?</p>
+                        <p class="text-sm">"Photo" means <strong>Light</strong> and "Synthesis" means <strong>Making</strong>. Plants literally use light to build their own bodies!</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border">
+                        <p class="text-xs uppercase font-bold text-emerald-600 mb-2">Cell Location</p>
+                        <p class="text-sm">Photosynthesis takes place in the <strong>Chloroplasts</strong>. These contain chlorophyll which traps light energy.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Leaf Structure Explorer -->
+        <section class="card">
+            <h2 class="text-3xl font-bold text-emerald-900 mb-6">3. Inside the Leaf</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <div class="space-y-4">
+                    <p>The leaf is a highly adapted organ designed to maximize gas exchange and light absorption.</p>
+                    <div id="part-info" class="p-6 bg-emerald-50 rounded-2xl border border-emerald-200 min-h-[150px]">
+                        <p class="text-emerald-800 italic font-semibold">Hover over the parts in the diagram to learn about each function...</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-3xl shadow-inner border border-emerald-50">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Waxy Cuticle -->
+                        <rect x="50" y="20" width="300" height="10" fill="#a7f3d0" class="leaf-part" onmouseover="showPart('Waxy Cuticle', 'A clear, waterproof layer that prevents water loss and protects the leaf.')" />
+                        <!-- Upper Epidermis -->
+                        <rect x="50" y="30" width="300" height="20" fill="#d1fae5" class="leaf-part" onmouseover="showPart('Upper Epidermis', 'Thin cells that allow light to pass through to the mesophyll layers below.')" />
+                        
+                        <!-- Palisade Cells with Chloroplasts -->
+                        <g onmouseover="showPart('Palisade Mesophyll', 'Tightly packed, pillar-shaped cells full of chloroplasts (the small dark green dots) to absorb maximum sunlight.')">
+                            <!-- Palisade Cells -->
+                            <rect x="55" y="55" width="40" height="80" fill="#059669" rx="5" class="leaf-part" />
+                            <rect x="105" y="55" width="40" height="80" fill="#059669" rx="5" class="leaf-part" />
+                            <rect x="155" y="55" width="40" height="80" fill="#059669" rx="5" class="leaf-part" />
+                            <rect x="205" y="55" width="40" height="80" fill="#059669" rx="5" class="leaf-part" />
+                            <rect x="255" y="55" width="40" height="80" fill="#059669" rx="5" class="leaf-part" />
+                            <rect x="305" y="55" width="40" height="80" fill="#059669" rx="5" class="leaf-part" />
+                            
+                            <!-- Chloroplast dots for each cell -->
+                            <g fill="#064e3b">
+                                <circle cx="65" cy="65" r="2"/><circle cx="85" cy="70" r="2"/><circle cx="70" cy="85" r="2"/><circle cx="80" cy="100" r="2"/><circle cx="65" cy="115" r="2"/>
+                                <circle cx="115" cy="65" r="2"/><circle cx="135" cy="70" r="2"/><circle cx="120" cy="85" r="2"/><circle cx="130" cy="100" r="2"/><circle cx="115" cy="115" r="2"/>
+                                <circle cx="165" cy="65" r="2"/><circle cx="185" cy="70" r="2"/><circle cx="170" cy="85" r="2"/><circle cx="180" cy="100" r="2"/><circle cx="165" cy="115" r="2"/>
+                                <circle cx="215" cy="65" r="2"/><circle cx="235" cy="70" r="2"/><circle cx="220" cy="85" r="2"/><circle cx="230" cy="100" r="2"/><circle cx="215" cy="115" r="2"/>
+                                <circle cx="265" cy="65" r="2"/><circle cx="285" cy="70" r="2"/><circle cx="270" cy="85" r="2"/><circle cx="280" cy="100" r="2"/><circle cx="265" cy="115" r="2"/>
+                                <circle cx="315" cy="65" r="2"/><circle cx="335" cy="70" r="2"/><circle cx="320" cy="85" r="2"/><circle cx="330" cy="100" r="2"/><circle cx="315" cy="115" r="2"/>
+                            </g>
+                        </g>
+                        
+                        <!-- Spongy Mesophyll -->
+                        <g onmouseover="showPart('Spongy Mesophyll', 'Cells with large air spaces between them to allow gases like CO2 to diffuse easily.')">
+                            <circle cx="80" cy="170" r="20" fill="#34d399" class="leaf-part" />
+                            <circle cx="150" cy="180" r="20" fill="#34d399" class="leaf-part" />
+                            <circle cx="250" cy="175" r="20" fill="#34d399" class="leaf-part" />
+                            <circle cx="320" cy="185" r="20" fill="#34d399" class="leaf-part" />
+                        </g>
+                        
+                        <!-- Vascular Bundle (Xylem/Phloem) with detail -->
+                        <g onmouseover="showPart('Vascular Bundle', 'Contains Xylem (top blue vessels) which transport water and Phloem (bottom yellow tubes) which transport glucose.')">
+                            <circle cx="200" cy="180" r="35" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                            <!-- Xylem Vessels (Top) -->
+                            <circle cx="185" cy="170" r="8" fill="white" stroke="#3b82f6" stroke-width="2" />
+                            <circle cx="200" cy="165" r="8" fill="white" stroke="#3b82f6" stroke-width="2" />
+                            <circle cx="215" cy="170" r="8" fill="white" stroke="#3b82f6" stroke-width="2" />
+                            <text x="200" y="152" text-anchor="middle" font-size="8" fill="#1d4ed8" font-weight="bold">XYLEM</text>
+                            
+                            <!-- Phloem Sieve Tubes (Bottom) -->
+                            <rect x="180" y="185" width="40" height="15" fill="#fde68a" stroke="#b45309" rx="2" />
+                            <circle cx="190" cy="192" r="3" fill="#b45309" />
+                            <circle cx="200" cy="192" r="3" fill="#b45309" />
+                            <circle cx="210" cy="192" r="3" fill="#b45309" />
+                            <text x="200" y="210" text-anchor="middle" font-size="8" fill="#b45309" font-weight="bold">PHLOEM</text>
+                        </g>
+
+                        <!-- Lower Epidermis & Stomata -->
+                        <rect x="50" y="240" width="300" height="20" fill="#d1fae5" />
+                        <g onmouseover="showPart('Stomata & Guard Cells', 'Tiny holes under the leaf controlled by guard cells. They allow CO2 in and O2/Water out.')">
+                            <rect x="120" y="240" width="20" height="20" fill="#f0fdf4" />
+                            <rect x="260" y="240" width="20" height="20" fill="#f0fdf4" />
+                            <circle cx="120" cy="250" r="8" fill="#047857" />
+                            <circle cx="140" cy="250" r="8" fill="#047857" />
+                            <circle cx="260" cy="250" r="8" fill="#047857" />
+                            <circle cx="280" cy="250" r="8" fill="#047857" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Exchange of Gases -->
+        <section class="card">
+            <h2 class="text-3xl font-bold text-emerald-900 mb-6">4. Exchange of Gases</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                <div class="space-y-4">
+                    <p class="text-sm">Diffusion is the process by which gases move into and out of the leaf. This depends on the concentration of the gas inside vs outside.</p>
+                    <div class="overflow-hidden rounded-xl border border-emerald-100 shadow-sm">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-emerald-50 text-emerald-900 font-bold uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-3">Feature</th>
+                                    <th class="p-3">Carbon Dioxide</th>
+                                    <th class="p-3">Oxygen</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-emerald-50 bg-white">
+                                <tr>
+                                    <td class="p-3 font-bold bg-emerald-50/30">Inside Leaf</td>
+                                    <td class="p-3">Low (used in cells)</td>
+                                    <td class="p-3">High (produced in cells)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold bg-emerald-50/30">Outside Leaf</td>
+                                    <td class="p-3">High (in the air)</td>
+                                    <td class="p-3">Low (in the air)</td>
+                                </tr>
+                                <tr class="bg-emerald-50/50">
+                                    <td class="p-3 font-bold">Direction</td>
+                                    <td class="p-3 font-bold text-blue-600">IN →</td>
+                                    <td class="p-3 font-bold text-orange-600">← OUT</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Gas Exchange Simulation -->
+                <div class="bg-stone-50 p-6 rounded-3xl shadow-inner border border-emerald-100 text-center relative h-[350px] overflow-hidden">
+                    <h4 class="font-bold text-xs uppercase text-stone-500 mb-2">Live Diffusion Simulation</h4>
+                    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-emerald-100/50 border-t-4 border-dashed border-emerald-300">
+                        <span class="absolute top-2 left-2 text-[10px] font-bold text-emerald-700 uppercase tracking-widest">Leaf Interior</span>
+                    </div>
+                    <div class="absolute inset-x-0 top-0 h-1/2 bg-sky-50/50">
+                        <span class="absolute bottom-2 left-2 text-[10px] font-bold text-sky-700 uppercase tracking-widest">Atmosphere</span>
+                    </div>
+                    
+                    <!-- Stoma Gap -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-10 bg-white border-x-4 border-emerald-600 rounded-full flex items-center justify-center">
+                        <span class="text-[8px] font-bold text-emerald-800 uppercase">Stomata</span>
+                    </div>
+
+                    <!-- Particles -->
+                    <svg viewBox="0 0 200 200" class="w-full h-full relative z-10">
+                        <!-- CO2 entering -->
+                        <circle cx="70" cy="20" r="5" fill="#2563eb" class="molecule-co2" />
+                        <circle cx="85" cy="-10" r="5" fill="#2563eb" class="molecule-co2" style="animation-delay: 1s" />
+                        <circle cx="115" cy="5" r="5" fill="#2563eb" class="molecule-co2" style="animation-delay: 2s" />
+                        
+                        <!-- O2 exiting -->
+                        <circle cx="100" cy="180" r="5" fill="#ea580c" class="molecule-o2" />
+                        <circle cx="120" cy="190" r="5" fill="#ea580c" class="molecule-o2" style="animation-delay: 1.5s" />
+                        <circle cx="80" cy="175" r="5" fill="#ea580c" class="molecule-o2" style="animation-delay: 0.5s" />
+                    </svg>
+
+                    <div class="absolute bottom-4 right-4 text-right space-y-1">
+                        <p class="text-[10px] font-bold text-blue-600"><span class="inline-block w-2 h-2 rounded-full bg-blue-600"></span> CO2 (Entering)</p>
+                        <p class="text-[10px] font-bold text-orange-600"><span class="inline-block w-2 h-2 rounded-full bg-orange-600"></span> O2 (Leaving)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Water Absorption -->
+        <section class="card">
+            <h2 class="text-3xl font-bold text-emerald-900 mb-6">5. Water Absorption: Osmosis</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <p>Plants absorb water from the soil through their <strong>Root Hair Cells</strong>. These specialized cells have a long projection that provides a <strong>large surface area</strong> for absorption.</p>
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-sm">
+                        <h4 class="font-bold text-blue-900 mb-1">The Process: Osmosis</h4>
+                        <p>Water moves from a high concentration in the soil to a lower concentration inside the root cells across a semi-permeable membrane. Once absorbed, water travels up the <strong>Xylem</strong> vessels to the leaves for photosynthesis.</p>
+                    </div>
+                </div>
+                <!-- Osmosis Simulation -->
+                <div class="bg-stone-100 p-6 rounded-3xl shadow-inner border border-stone-200 text-center relative h-[300px] overflow-hidden">
+                    <h4 class="font-bold text-xs uppercase text-stone-500 mb-4">Root Hair Cell Simulation</h4>
+                    <svg viewBox="0 0 400 200" class="w-full h-full">
+                        <!-- Soil Area -->
+                        <rect x="0" y="0" width="150" height="200" fill="#d6d3d1" opacity="0.4" />
+                        <text x="10" y="20" font-size="10" font-weight="bold" fill="#78716c">SOIL (High Water Conc.)</text>
+                        
+                        <!-- Root Hair Cell -->
+                        <path d="M150 50 L350 50 Q380 50 380 80 L380 120 Q380 150 350 150 L150 150 L150 120 L100 120 Q80 120 80 100 Q80 80 100 80 L150 80 Z" fill="#ffffff" stroke="#059669" stroke-width="3" />
+                        <text x="250" y="100" font-size="10" font-weight="bold" fill="#059669">ROOT CELL (Low Conc.)</text>
+
+                        <!-- Water Particles moving in -->
+                        <circle cx="20" cy="100" r="4" fill="#3b82f6" class="water-particle" />
+                        <circle cx="40" cy="85" r="4" fill="#3b82f6" class="water-particle" style="animation-delay: 0.5s" />
+                        <circle cx="30" cy="115" r="4" fill="#3b82f6" class="water-particle" style="animation-delay: 1.2s" />
+                        <circle cx="50" cy="105" r="4" fill="#3b82f6" class="water-particle" style="animation-delay: 1.8s" />
+                        <circle cx="10" cy="70" r="4" fill="#3b82f6" class="water-particle" style="animation-delay: 2.2s" />
+                    </svg>
+                    <p class="absolute bottom-4 left-0 right-0 text-[10px] font-bold text-blue-600 uppercase italic">Water molecules entering via osmosis</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Onion Germination Lab -->
+        <section class="card bg-emerald-900 text-white">
+            <h2 class="text-3xl font-bold text-emerald-300 mb-4">6. Data Lab: Temperature & Germination</h2>
+            <p class="text-sm mb-6 text-emerald-100">Investigate how different temperatures affect the number of onion bulbs (out of 100) that germinate. Enter the results to plot the live line graph.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="overflow-x-auto text-emerald-900">
+                    <table class="w-full bg-white rounded-2xl shadow overflow-hidden text-xs">
+                        <thead class="bg-emerald-700 text-white uppercase tracking-wider">
+                            <tr>
+                                <th class="p-3">Temp (°C)</th>
+                                <th class="p-3">Germinated</th>
+                                <th class="p-3">Temp (°C)</th>
+                                <th class="p-3">Germinated</th>
+                            </tr>
+                        </thead>
+                        <tbody class="data-table">
+                            <tr>
+                                <td class="p-2 text-center bg-emerald-50">0</td><td class="p-2"><input type="number" id="g0" oninput="updateChart()" value="80"></td>
+                                <td class="p-2 text-center bg-emerald-50">5</td><td class="p-2"><input type="number" id="g5" oninput="updateChart()" value="83"></td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 text-center bg-emerald-50">10</td><td class="p-2"><input type="number" id="g10" oninput="updateChart()" value="85"></td>
+                                <td class="p-2 text-center bg-emerald-50">15</td><td class="p-2"><input type="number" id="g15" oninput="updateChart()" value="88"></td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 text-center bg-emerald-50">20</td><td class="p-2"><input type="number" id="g20" oninput="updateChart()" value="88"></td>
+                                <td class="p-2 text-center bg-emerald-50">25</td><td class="p-2"><input type="number" id="g25" oninput="updateChart()" value="88"></td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 text-center bg-emerald-50">30</td><td class="p-2"><input type="number" id="g30" oninput="updateChart()" value="84"></td>
+                                <td class="p-2 text-center bg-emerald-50">35</td><td class="p-2"><input type="number" id="g35" oninput="updateChart()" value="81"></td>
+                            </tr>
+                            <tr class="bg-emerald-100">
+                                <td class="p-2 text-center font-bold">40</td><td class="p-2" colspan="3"><input type="number" id="g40" oninput="updateChart()" value="5" class="w-full"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl flex flex-col justify-end">
+                    <h4 class="text-center font-bold text-emerald-900 mb-6 uppercase text-sm">Germination Pattern</h4>
+                    <div class="relative h-48 w-full border-b-2 border-l-2 border-emerald-200">
+                        <div class="absolute -left-12 top-1/2 -rotate-90 text-[10px] text-emerald-500 font-bold uppercase">Bulbs Germinated</div>
+                        <svg id="chart-svg" viewBox="0 0 400 100" class="w-full h-full">
+                            <polyline id="chart-line" fill="none" stroke="#059669" stroke-width="2" points="" />
+                        </svg>
+                        <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] text-emerald-500 font-bold uppercase">Temperature (°C)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experiment Analysis Task -->
+            <div class="mt-12 bg-white/10 p-8 rounded-3xl border border-emerald-700">
+                <h3 class="text-xl font-bold text-emerald-300 mb-6 flex items-center gap-2">📝 Lab Analysis Task</h3>
+                <div class="space-y-6 text-sm">
+                    <!-- Q1 -->
+                    <div>
+                        <p class="mb-2">1. Identify the <strong>independent variable</strong> (the factor you changed):</p>
+                        <input type="text" id="ans-iv" class="analysis-input w-full max-w-md" placeholder="Type here...">
+                        <p id="fb-iv" class="mt-1 font-bold text-xs"></p>
+                    </div>
+                    <!-- Q2 -->
+                    <div>
+                        <p class="mb-2">2. Identify the <strong>dependent variable</strong> (the factor you measured):</p>
+                        <input type="text" id="ans-dv" class="analysis-input w-full max-w-md" placeholder="Type here...">
+                        <p id="fb-dv" class="mt-1 font-bold text-xs"></p>
+                    </div>
+                    <!-- Q3 -->
+                    <div>
+                        <p class="mb-2">3. State two <strong>control variables</strong> (factors kept the same):</p>
+                        <div class="flex flex-col gap-2">
+                            <input type="text" id="ans-cv1" class="analysis-input w-full max-w-md" placeholder="Variable 1...">
+                            <input type="text" id="ans-cv2" class="analysis-input w-full max-w-md" placeholder="Variable 2...">
+                        </div>
+                        <p id="fb-cv" class="mt-1 font-bold text-xs"></p>
+                    </div>
+                    <!-- Q4 & Q5 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <p class="mb-2">4. At which temperature range was germination <strong>highest</strong>?</p>
+                            <input type="text" id="ans-high" class="analysis-input w-32" placeholder="e.g. 15-25"> <span class="text-white">°C</span>
+                            <p id="fb-high" class="mt-1 font-bold text-xs"></p>
+                        </div>
+                        <div>
+                            <p class="mb-2">5. At what temperature was germination at its <strong>lowest</strong>?</p>
+                            <input type="number" id="ans-low" class="analysis-input w-24" placeholder="??"> <span class="text-white">°C</span>
+                            <p id="fb-low" class="mt-1 font-bold text-xs"></p>
+                        </div>
+                    </div>
+                    <!-- Q6 Trend -->
+                    <div>
+                        <p class="mb-2">6. Describe the <strong>pattern</strong> shown in the results:</p>
+                        <div class="bg-white/5 p-4 rounded-xl border border-emerald-700 text-white">
+                            As the temperature increased from 0°C, the number of germination 
+                            <select id="trend-1" class="bg-emerald-800 text-white rounded px-1 outline-none">
+                                <option value="">...</option>
+                                <option value="increased">increased</option>
+                                <option value="decreased">decreased</option>
+                            </select> 
+                            to a maximum of 88. It stayed the same from 15°C to 25°C before it 
+                            <select id="trend-2" class="bg-emerald-800 text-white rounded px-1 outline-none">
+                                <option value="">...</option>
+                                <option value="increased">increased</option>
+                                <option value="decreased">decreased</option>
+                            </select> 
+                            to its lowest at 40°C.
+                        </div>
+                        <p id="fb-trend" class="mt-1 font-bold text-xs"></p>
+                    </div>
+
+                    <button onclick="checkGerminationAnalysis()" class="btn-action bg-emerald-500 hover:bg-emerald-400 text-emerald-950 mt-4">Mark Analysis</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Glucose Usage -->
+        <section class="card">
+            <h2 class="text-3xl font-bold text-emerald-900 mb-6">7. What happens to the Glucose?</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+                    <span class="text-2xl">⚡</span>
+                    <h5 class="font-bold text-xs mt-2 uppercase">Respiration</h5>
+                    <p class="text-[10px] text-emerald-700">Immediate Energy</p>
+                </div>
+                <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+                    <span class="text-2xl">🥔</span>
+                    <h5 class="font-bold text-xs mt-2 uppercase">Starch</h5>
+                    <p class="text-[10px] text-emerald-700">Storage in Roots</p>
+                </div>
+                <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+                    <span class="text-2xl">🥥</span>
+                    <h5 class="font-bold text-xs mt-2 uppercase">Fats/Oils</h5>
+                    <p class="text-[10px] text-emerald-700">Seeds Storage</p>
+                </div>
+                <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+                    <span class="text-2xl">🏗️</span>
+                    <h5 class="font-bold text-xs mt-2 uppercase">Cellulose</h5>
+                    <p class="text-[10px] text-emerald-700">Strong Cell Walls</p>
+                </div>
+                <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+                    <span class="text-2xl">🥗</span>
+                    <h5 class="font-bold text-xs mt-2 uppercase">Proteins</h5>
+                    <p class="text-[10px] text-emerald-700">Combined with Nitrates</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Plenary Wheel of Fortune -->
+        <section class="card bg-emerald-50 border-2 border-emerald-200 overflow-hidden">
+            <h2 class="text-3xl font-bold text-emerald-900 mb-8 text-center">The Wheel of Photosynthesis</h2>
+            <div class="flex flex-col items-center justify-center space-y-10">
+                <div class="relative w-64 h-64">
+                    <!-- Pointer -->
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[15px] border-l-transparent border-r-[15px] border-r-transparent border-t-[30px] border-t-emerald-900 z-10"></div>
+                    <!-- Wheel SVG -->
+                    <svg id="wheel" viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                        <circle cx="100" cy="100" r="95" fill="white" stroke="#064e3b" stroke-width="2" />
+                        <g id="slices"></g>
+                    </svg>
+                </div>
+                <div class="text-center space-y-4">
+                    <button onclick="spinWheel()" class="btn-action shadow-xl px-12 py-4 text-xl">Spin the Wheel!</button>
+                    <div id="question-box" class="p-6 bg-white rounded-2xl border-2 border-emerald-100 shadow-inner min-h-[100px] flex items-center justify-center max-w-lg">
+                        <p class="text-emerald-800 font-bold italic">Spin to get a review question...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer class="max-w-5xl mx-auto mt-16 py-8 text-center text-emerald-700 border-t border-emerald-200">
+        <p>© 2026 Biology Interactive Series - Photosynthesis Module</p>
+    </footer>
+
+    <script>
+        // Leaf Interaction
+        function showPart(title, desc) {
+            const box = document.getElementById('part-info');
+            box.innerHTML = `<h4 class="font-bold text-emerald-900 text-lg mb-1">${title}</h4><p class="text-sm text-emerald-700">${desc}</p>`;
+        }
+
+        function showAnswer(id) {
+            const el = document.getElementById(id + '-ans');
+            el.classList.toggle('hidden');
+        }
+
+        // Germination Chart Logic
+        function updateChart() {
+            const inputs = [0, 5, 10, 15, 20, 25, 30, 35, 40];
+            const polyline = document.getElementById('chart-line');
+            let points = "";
+
+            inputs.forEach((temp, i) => {
+                const val = parseInt(document.getElementById('g' + temp).value) || 0;
+                const x = (temp / 40) * 400;
+                const y = 100 - (val); 
+                points += `${x},${y} `;
+            });
+
+            polyline.setAttribute('points', points);
+        }
+
+        // Analysis Mark Logic
+        function checkGerminationAnalysis() {
+            const iv = document.getElementById('ans-iv').value.toLowerCase();
+            const dv = document.getElementById('ans-dv').value.toLowerCase();
+            const cv1 = document.getElementById('ans-cv1').value.toLowerCase();
+            const cv2 = document.getElementById('ans-cv2').value.toLowerCase();
+            const high = document.getElementById('ans-high').value.replace(/\s/g, '');
+            const low = document.getElementById('ans-low').value;
+            const t1 = document.getElementById('trend-1').value;
+            const t2 = document.getElementById('trend-2').value;
+
+            const markField = (id, condition, msg) => {
+                const fb = document.getElementById('fb-' + id);
+                if (condition) {
+                    fb.innerText = "✓ Correct";
+                    fb.className = "mt-1 font-bold text-xs text-white";
+                } else {
+                    fb.innerText = "✗ " + msg;
+                    fb.className = "mt-1 font-bold text-xs text-white";
+                }
+            };
+
+            markField('iv', iv.includes('temperature'), "Independent variable is what you change (Temperature).");
+            markField('dv', (dv.includes('germination') || dv.includes('number')), "Dependent variable is what you measure (Number of germination).");
+            
+            const controls = ['type', 'soil', 'water', 'fertiliser', 'fertilizer', 'onion'];
+            const cvValid = (cv1 && cv2 && (controls.some(c => cv1.includes(c)) || controls.some(c => cv2.includes(c))));
+            markField('cv', cvValid, "Controls include: type of onion, type of soil, amount of water/fertiliser.");
+            
+            markField('high', (high === '15-25' || high === '15to25' || high === '15-25°c'), "Optimal range is 15-25°C.");
+            markField('low', low === '40', "Lowest germination was at 40°C.");
+            markField('trend', (t1 === 'increased' && t2 === 'decreased'), "The rate increased then decreased.");
+        }
+
+        // Wheel of Fortune Logic
+        const questions = [
+            "Where in the cell does photosynthesis take place?",
+            "State 3 adaptations of a leaf.",
+            "What are the products of photosynthesis?",
+            "What is the difference between autotrophs and heterotrophs?",
+            "Describe how water is absorbed into plants.",
+            "What is the function of the waxy cuticle?",
+            "How does CO2 enter the leaf?",
+            "What are guard cells for?"
+        ];
+
+        const wheel = document.getElementById('wheel');
+        const slicesContainer = document.getElementById('slices');
+        let currentRotation = 0;
+
+        function initWheel() {
+            const count = questions.length;
+            const angle = 360 / count;
+            for (let i = 0; i < count; i++) {
+                const color = i % 2 === 0 ? '#10b981' : '#34d399';
+                const radStart = (i * angle * Math.PI) / 180;
+                const radEnd = ((i + 1) * angle * Math.PI) / 180;
+                const x1 = 100 + 95 * Math.cos(radStart);
+                const y1 = 100 + 95 * Math.sin(radStart);
+                const x2 = 100 + 95 * Math.cos(radEnd);
+                const y2 = 100 + 95 * Math.sin(radEnd);
+
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", `M 100 100 L ${x1} ${y1} A 95 95 0 0 1 ${x2} ${y2} Z`);
+                path.setAttribute("fill", color);
+                path.setAttribute("stroke", "white");
+                path.setAttribute("stroke-width", "1");
+                slicesContainer.appendChild(path);
+            }
+        }
+
+        function spinWheel() {
+            const sliceAngle = 360 / questions.length;
+            const randomSpins = 5 + Math.floor(Math.random() * 5);
+            const extraAngle = Math.floor(Math.random() * 360);
+            
+            currentRotation += (randomSpins * 360) + extraAngle;
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const normalizedAngle = (currentRotation % 360);
+                const landingAngle = (360 - (normalizedAngle % 360) + 270) % 360;
+                const index = Math.floor(landingAngle / sliceAngle);
+                
+                document.getElementById('question-box').innerHTML = `<p class="text-emerald-900 font-bold text-lg text-center">${questions[index % questions.length]}</p>`;
+            }, 4000);
+        }
+
+        window.onload = () => {
+            updateChart();
+            initWheel();
+        };
+    </script>
+</body>
+</html>
